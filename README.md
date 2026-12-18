@@ -71,7 +71,7 @@ webhook do n8n definido em `data-endpoint` no `<form id="form-indicacao">`:
 |---|---|
 | Webhook | `https://webhook.v4mundim.com/webhook/cem-lp-indicacao-tecnica` |
 | Fluxo n8n | "LP - CEM do Brasil Indicação técnica → planilha (claude)", https://n8n.v4mundim.com/workflow/TSKe5r4ar2UMzFHz |
-| Planilha | "CEM do Brasil - Leads LP (lp.ceminstrumentos.com.br)", https://docs.google.com/spreadsheets/d/1CGvK8gRRMLBWpUu8IeGBmySZo2SXYNE2mZgxTN8NbZk |
+| Planilha | "Leads - LP Cem do Brasil", aba Página1 (gid 0), https://docs.google.com/spreadsheets/d/1J7CsDZuecbz59NJtcU5dVp8U15R0_pzooyU6uMopsBs — o n8n grava com a credencial "Google Felipe Sant'Anna", dona da planilha |
 
 Campos enviados: `nome`, `email`, `whatsapp`, `tipo_avaliacao`, `norma`, as UTMs, `gclid` e `fbclid` da primeira página
 vista na sessão, `pagina`, `referrer` e `suspeito` (`sim` quando o campo-isca escondido vem preenchido ou o envio
