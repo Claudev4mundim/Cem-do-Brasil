@@ -64,6 +64,19 @@ Animações de entrada (fade/slide/zoom acionados ao entrar na tela via `Interse
 
 ## Formulário
 
-O formulário valida os campos no navegador. Para enviar os leads, adicione o endpoint (webhook/CRM) no atributo `data-endpoint` do `<form id="form-indicacao">` — o JS fará um `POST` em JSON com `nome`, `email`, `whatsapp`, `tipo_avaliacao` e `norma`.
+O formulário valida os campos no navegador e envia cada lead (`POST` `x-www-form-urlencoded`, sem preflight CORS) para o
+webhook do n8n definido em `data-endpoint` no `<form id="form-indicacao">`:
+
+| Peça | Onde |
+|---|---|
+| Webhook | `https://webhook.v4mundim.com/webhook/cem-lp-indicacao-tecnica` |
+| Fluxo n8n | "LP - CEM do Brasil Indicação técnica → planilha (claude)", https://n8n.v4mundim.com/workflow/TSKe5r4ar2UMzFHz |
+| Planilha | "CEM do Brasil - Leads LP (lp.ceminstrumentos.com.br)", https://docs.google.com/spreadsheets/d/1CGvK8gRRMLBWpUu8IeGBmySZo2SXYNE2mZgxTN8NbZk |
+
+Campos enviados: `nome`, `email`, `whatsapp`, `tipo_avaliacao`, `norma`, as UTMs, `gclid` e `fbclid` da primeira página
+vista na sessão, `pagina`, `referrer` e `suspeito` (`sim` quando o campo-isca escondido vem preenchido ou o envio
+acontece menos de 3 s depois de a página abrir). Envio aceito dispara `generate_lead` no `dataLayer` para o GTM.
+O webhook só devolve CORS para `lp.ceminstrumentos.com.br`, `cemdobrasil.pages.dev` e a prévia da branch
+`claude/leads-planilha`; outro domínio precisa entrar em "Allowed Origins" no nó do webhook.
 
 > As respostas das perguntas 02–05 do FAQ não constavam no PDF; foram redigidas com base nas informações da própria página e podem ser revisadas.

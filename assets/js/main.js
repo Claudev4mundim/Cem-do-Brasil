@@ -47,12 +47,27 @@
   var form = document.getElementById('form-indicacao');
   if (!form) return;
   var msg = form.querySelector('.form__msg');
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var loadedAt = Date.now();
+
+  // Origem do lead: UTMs e IDs de clique da primeira página vista na sessão.
+  var ORIGEM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'];
+  var origem = {};
+  try { origem = JSON.parse(sessionStorage.getItem('cem_origem') || '{}'); } catch (err) { origem = {}; }
+  var params = new URLSearchParams(location.search);
+  if (ORIGEM.some(function (k) { return params.get(k); })) {
+    origem = {};
+    ORIGEM.forEach(function (k) { if (params.get(k)) origem[k] = params.get(k); });
+    origem.referrer = document.referrer;
+    try { sessionStorage.setItem('cem_origem', JSON.stringify(origem)); } catch (err) { /* sem storage */ }
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var valid = true;
 
     form.querySelectorAll('input, select').forEach(function (field) {
+      if (field.name === 'site') return;
       var ok = field.checkValidity();
       if (field.name === 'whatsapp') ok = field.value.replace(/\D/g, '').length >= 10;
       field.classList.toggle('is-invalid', !ok);
@@ -66,27 +81,37 @@
       return;
     }
 
-    // Integração: defina data-endpoint no <form> para enviar os dados (webhook / CRM).
     var endpoint = form.getAttribute('data-endpoint');
-    var data = Object.fromEntries(new FormData(form).entries());
+    var body = new URLSearchParams();
+    ['nome', 'email', 'whatsapp', 'tipo_avaliacao', 'norma'].forEach(function (k) {
+      body.append(k, (form.elements[k] && form.elements[k].value) || '');
+    });
+    ORIGEM.forEach(function (k) { body.append(k, origem[k] || ''); });
+    body.append('pagina', location.href);
+    body.append('referrer', origem.referrer || document.referrer);
+    var robo = (form.elements.site && form.elements.site.value) || Date.now() - loadedAt < 3000;
+    body.append('suspeito', robo ? 'sim' : 'nao');
+
     var done = function () {
       msg.textContent = 'Recebemos seus dados! Um especialista da CEM vai entrar em contato em breve.';
       msg.classList.add('is-ok');
       form.reset();
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ event: 'generate_lead', form_id: 'form-indicacao' });
     };
 
     if (!endpoint) { done(); return; }
 
-    fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    }).then(function (r) {
+    submitBtn.disabled = true;
+    // x-www-form-urlencoded é uma requisição simples: o navegador não faz preflight CORS.
+    fetch(endpoint, { method: 'POST', body: body }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       done();
     }).catch(function () {
       msg.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.';
       msg.classList.add('is-error');
+    }).then(function () {
+      submitBtn.disabled = false;
     });
   });
 

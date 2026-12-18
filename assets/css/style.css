@@ -436,6 +436,7 @@ a { color: inherit; }
 .form .is-invalid { border-color: #c62828; }
 .form .btn { margin-top: 24px; min-height: 52px; }
 .form__msg:empty { display: none; }
+.form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form__msg { margin-top: 12px; font-size: 14px; font-weight: 600; min-height: 0; }
 .form__msg.is-ok { color: #1b7a2f; }
 .form__msg.is-error { color: #c62828; }
